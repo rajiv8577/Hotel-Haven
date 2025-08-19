@@ -13,11 +13,23 @@
                     <div class="card-body show-body">
 
                         <p class="card-text show-text mt-3">
-                            <%= listing.description %><br>
-                                <b>&#8377; <%= listing.price.toLocaleString("en-IN") %> </b>/ night <br>
-                                <%= listing.location %> <br>
-                                    <%= listing.country %> <br>
+                            <p>
+                                Owned by <i>
+                                    <%= listing.owner.username %>
+                                </i>
+                            </p>
+                            <p>
+                                <%= listing.description %>
+                            </p>
+                            <p> <b>&#8377; <%= listing.price.toLocaleString("en-IN") %> </b>/ night </p>
+                            <p>
+                                <%= listing.location %>
+                            </p>
+                            <p>
+                                <%= listing.country %>
+                            </p>
                         </p>
+                        
                         <a href="http://localhost:8080/listings/<%= listing._id %>/edit"
                             class="btn btn-dark add-btn edit-btn">Edit</a>
                         <form action="/listings/<%= listing._id %>?_method=DELETE" method="post"
@@ -61,12 +73,13 @@
                                         <%= review.rating %> star
                                     </p>
 
-                                    <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST">
+                                    <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                                        method="POST">
                                         <button type="submit" class="btn btn-dark">Delete</button>
                                     </form>
                                 </div>
                             </div>
-                        <% } %>
+                            <% } %>
                     </div>
                 </div>
 

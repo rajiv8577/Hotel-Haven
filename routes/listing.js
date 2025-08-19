@@ -33,7 +33,7 @@ router.get("/new", isLoggedIn,(req, res) => {
 // Show Route
 router.get("/:id", wrapAsync(async (req, res) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id).populate("review");
+    const listing = await Listing.findById(id).populate("review").populate("owner");
     if(!listing){
         req.flash("error", "Listing you requested for does not exist.")
         res.redirect("/listings");
@@ -43,14 +43,10 @@ router.get("/:id", wrapAsync(async (req, res) => {
 
 // Post route
 router.post("/", isLoggedIn, validateListing, wrapAsync(async (req, res, next) => {
-    // let {title, desc, img, price, location, country} = req.body;
-    // if(!req.body.listing){
-    //     throw new ExpressError(400, "Send valid data for listing")
-    // }
-    req.flash("success", "Listing added successfully!")
-    let listing = req.body.listing;
-    const newListing = new Listing(listing);
+    const newListing = new Listing(req.body.listing);
+    newListing.owner = req.user._id;
     await newListing.save();
+    req.flash("success", "Listing added successfully!")
     res.redirect("/listings");
 }))
 
