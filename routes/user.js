@@ -14,8 +14,13 @@ router.post("/signup", wrapAsync(async (req, res) => {
         const newUser = new User({ email, username });
         const registerdUser = await User.register(newUser, password);
         console.log(registerdUser);
-        req.flash("success", "Welcome to WanderLust!")
-        res.redirect("/listings");
+        req.login(registerdUser, (err) => {
+            if(err){
+                next(err);
+            }
+            req.flash("success", "Welcome to WanderLust!")
+            res.redirect("/listings");
+        })
     } catch (e) {
         req.flash("error", e.message);
         res.redirect("/signup");
