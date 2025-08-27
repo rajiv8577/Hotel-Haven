@@ -118,8 +118,13 @@ body{
     width: 40rem;
 }
 
-.show-text {
-    width: 40rem;
+/* .show-text {
+   width: 40rem;
+} */
+
+.show-body {
+    max-width: 40rem;
+    word-wrap: break-word;
 }
 
 .center{
