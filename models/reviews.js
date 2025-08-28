@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { required } = require("../views/schema");
+const { ref } = require("joi");
 const {Schema}= mongoose;
 
 const reviewSchema = new Schema({
@@ -14,6 +15,10 @@ const reviewSchema = new Schema({
     createdAt: {
         type: Date,
         default: Date.now()
+    },
+    author: {
+        type: Schema.Types.ObjectId,
+        ref: "User"
     }
 })
 

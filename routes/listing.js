@@ -1,22 +1,8 @@
 const express = require("express")
 const router = express.Router();
-const ExpressError = require("../utils/ExpressError.js");
 const wrapAsync = require("../utils/wrapAsync.js")
-const {listingSchema} = require("../views/schema.js")
 const Listing = require("../models/listing.js");
-const {isLoggedIn, isOwner} = require("../middleware.js");
-
-
-const validateListing = (req, res, next) => {
-    let {error} = listingSchema.validate(req.body);
-    if(error){
-        let errMsg = error.details.map((err) => err.message).join(",");
-        throw new ExpressError(400, errMsg)
-    }
-    else{
-        next();
-    }
-}
+const {isLoggedIn, isOwner, validateListing} = require("../middleware.js");
 
 
 // Index Route
@@ -33,7 +19,7 @@ router.get("/new", isLoggedIn,(req, res) => {
 // Show Route
 router.get("/:id", wrapAsync(async (req, res) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id).populate("review").populate("owner");
+    const listing = await Listing.findById(id).populate({path: "review", populate: {path: "author"}}).populate("owner");
     if(!listing){
         req.flash("error", "Listing you requested for does not exist.")
         res.redirect("/listings");
