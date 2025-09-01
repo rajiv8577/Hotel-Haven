@@ -17,7 +17,7 @@ router.route("/login")
     // Login Form
     .get(userController.renderLoginForm)
     // Login
-    .post(saveRedirectUrl, passport.authenticate("local", { failureRedirect: "/login", failureFlash: true }), userController.login)
+    .post(saveRedirectUrl, passport.authenticate("local", { failureRedirect: "/login", failureFlash: true }), userController.login);
 
 // Logout
 router.get("/logout", userController.logout)
