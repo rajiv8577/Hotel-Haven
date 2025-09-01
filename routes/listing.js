@@ -2,28 +2,28 @@ const express = require("express")
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js")
 const Listing = require("../models/listing.js");
-const {isLoggedIn, isOwner, validateListing} = require("../middleware.js");
+const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
 const listingController = require("../controller/listing.js");
 
-// Index Route
-router.get("/", wrapAsync(listingController.index));
+// Router.routes
+router.route("/")
+    // Index Route
+    .get(wrapAsync(listingController.index))
+    // Post Route
+    .post(isLoggedIn, validateListing, wrapAsync(listingController.createListing));
 
 // New Route
 router.get("/new", isLoggedIn, listingController.renderNewForm);
 
-// Show Route
-router.get("/:id", wrapAsync(listingController.showListing))
-
-// Post route
-router.post("/", isLoggedIn, validateListing, wrapAsync(listingController.createListing))
+router.route("/:id")
+    // Show Route
+    .get(wrapAsync(listingController.showListing))
+    // Update Route
+    .put(isLoggedIn, isOwner, validateListing, wrapAsync(listingController.updateListing))
+    // Delete Route
+    .delete(isLoggedIn, isOwner, wrapAsync(listingController.deleteListing));
 
 // Edit Route
 router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(listingController.editListing))
-
-// Update route
-router.put("/:id", isLoggedIn, isOwner, validateListing, wrapAsync(listingController.updateListing))
-
-// Delete Route
-router.delete("/:id", isLoggedIn, isOwner, wrapAsync(listingController.deleteListing))
 
 module.exports = router;
