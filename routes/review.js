@@ -7,12 +7,10 @@ const Review = require("../models/reviews.js")
 const {validateReview, isLoggedIn, isAuthor} = require("../middleware.js")
 const reviewController = require("../controller/review.js")
 
-
-
 // Review
 router.post("/", isLoggedIn, validateReview, wrapAsync(reviewController.createReview))
 
 // Delete Review Route
-router.delete("/:reviewId",isLoggedIn, isAuthor, wrapAsync(reviewController.deleteReview))
+router.delete("/:reviewId", isLoggedIn, isAuthor, wrapAsync(reviewController.deleteReview))
 
 module.exports = router;
