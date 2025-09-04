@@ -6,9 +6,9 @@ const listingSchema = Joi.object({
         description: Joi.string().required(),
         price: Joi.number().required().min(0),
         image: Joi.object({
-            filename: Joi.string().allow("", null),
-            url: Joi.string().uri().allow("", null)
-        }).required(),
+            url: Joi.string().uri().allow("", null),
+            filename: Joi.string().allow("", null)
+        }),
         location: Joi.string().required(),
         country: Joi.string().required()
     }).required(),

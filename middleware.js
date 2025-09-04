@@ -44,6 +44,7 @@ const validateListing = (req, res, next) => {
     let { error } = listingSchema.validate(req.body);
     if (error) {
         let errMsg = error.details.map((err) => err.message).join(",");
+        console.log(error);
         throw new ExpressError(400, errMsg)
     }
     else {
