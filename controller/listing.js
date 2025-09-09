@@ -11,8 +11,8 @@ module.exports.renderNewForm = (req, res) => {
 
 module.exports.showListing = async (req, res) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id).populate({path: "review", populate: {path: "author"}}).populate("owner");
-    if(!listing){
+    const listing = await Listing.findById(id).populate({ path: "review", populate: { path: "author" } }).populate("owner");
+    if (!listing) {
         req.flash("error", "Listing you requested for does not exist.")
         res.redirect("/listings");
     }
@@ -24,7 +24,7 @@ module.exports.createListing = async (req, res, next) => {
     let filename = req.file.filename;
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
-    newListing.image = {url, filename};
+    newListing.image = { url, filename };
     await newListing.save();
     req.flash("success", "Listing added successfully!")
     res.redirect("/listings");
@@ -33,17 +33,27 @@ module.exports.createListing = async (req, res, next) => {
 module.exports.editListing = async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
-    if(!listing){
+    if (!listing) {
         req.flash("error", "Listing you requested for does not exist.")
         res.redirect("/listings");
     }
-    res.render("./listings/edit.ejs", { listing });
+    let filename = listing.image.filename;
+    let originalImageUrl = listing.image.url;
+    originalImageUrl = originalImageUrl.replace("/upload", "/upload/w_250");
+
+    res.render("./listings/edit.ejs", { listing, originalImageUrl, filename });
 }
 
 module.exports.updateListing = async (req, res) => {
-   
+
     let { id } = req.params
-    await Listing.findByIdAndUpdate(id, { ...req.body.listing });
+    let listing = await Listing.findByIdAndUpdate(id, { ...req.body.listing });
+    if (typeof req.file !== "undefined") {
+        let url = req.file.path;
+        let filename = req.file.filename;
+        listing.image = {url, filename};
+        await listing.save();
+    }
     req.flash("success", "Listing Updated successfully!")
     console.log(req.body);
     res.redirect(`/listings/${id}`);
