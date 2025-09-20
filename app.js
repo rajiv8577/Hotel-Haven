@@ -67,9 +67,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "/public")));
 
-app.get("/", (req, res) => {
-    res.send("This is root");
-})
+// app.get("/", (req, res) => {
+//     res.send("This is root");
+// })
 
 // app.get("/demoUser", async (req, res) => {
 //     let fakeUser = new User({
