@@ -5,7 +5,7 @@ if(process.env.NODE_ENV != "production"){
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
-const MONGO_URL = "mongodb://127.0.0.1:27017/WanderLust";
+// const MONGO_URL = "mongodb://127.0.0.1:27017/WanderLust";
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
@@ -14,13 +14,25 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const session = require("express-session");
+const MongoStore = require('connect-mongo');
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 
+const dbURL = process.env.ATLAS_URL;
+
+const store = MongoStore.create({
+    mongoUrl: dbURL,
+    crypto: {
+        secret: process.env.SECRET,
+    },
+    touchAfter: 24 * 3600,
+})
+
 const sessionOptions = session({
-    secret: "mysecretcode",
+    store,
+    secret: process.env.SECRET,
     saveUninitialized: true,
     resave: false,
     cookie: {
@@ -29,6 +41,10 @@ const sessionOptions = session({
         httpOnly: true
     }
 })
+
+store.on("error", () => {
+    console.log("ERROR IN MONGO SESSION STORE", err);
+});
 
 app.use(sessionOptions);
 app.use(flash());
@@ -57,7 +73,7 @@ main()
     })
 
 async function main() {
-    await mongoose.connect(MONGO_URL);
+    await mongoose.connect(dbURL);
 }
 
 app.engine("ejs", ejsMate);
@@ -67,19 +83,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "/public")));
 
-// app.get("/", (req, res) => {
-//     res.send("This is root");
-// })
-
-// app.get("/demoUser", async (req, res) => {
-//     let fakeUser = new User({
-//         email: "abc@gmail.com",
-//         username: "helloWorld1",
-//     })
-
-//     let registerdUser = await User.register(fakeUser, "password")
-//     res.send(registerdUser);
-// })
 
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter)
@@ -92,7 +95,6 @@ app.all("*", (req, res, next) => {
 
 app.use((err, req, res, next) => {
     let { status = 500, message = "Something went wrong!" } = err;
-    // res.status(status).send(message);
     res.status(status).render("error.ejs", {err})
 })
 
