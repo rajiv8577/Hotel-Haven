@@ -1,1 +1,1 @@
-# WanderLust
+# Hotel Haven
